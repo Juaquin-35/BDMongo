@@ -20,6 +20,28 @@ def agregar_producto(producto_data):
         print(f"\n❌ [Error de Inserción]: {e}")
     return None
 
+def listar_todos_los_juegos():
+    """[READ] Consulta y despliega absolutamente todos los videojuegos en la BD."""
+    try:
+        juegos = list(coleccion_productos.find({}))
+        print(f"\n📋 [READ] Listado Completo de Inventario GameHub ({len(juegos)} productos encontrados):")
+        if not juegos:
+            print("   El inventario está completamente vacío actualmente.")
+            return []
+        
+        for idx, j in enumerate(juegos, 1):
+            print(f" {idx}. ID: {j['_id']}")
+            print(f"    🎮 Título: {j.get('nombre', 'N/A')}")
+            print(f"    🕹️ Plataforma: {j.get('plataforma', 'N/A')}")
+            print(f"    💰 Precio: ${j.get('precio', 0.0)}")
+            print(f"    📦 Stock: {j.get('stock', 0)} unidades")
+            if "detalles" in j:
+                print(f"    📖 Género: {j['detalles'].get('genero', 'N/A')} | Desarrollador: {j['detalles'].get('desarrollador', 'N/A')}")
+            print("-" * 50)
+        return juegos
+    except PyMongoError as e:
+        print(f"\n❌ [Error de Lectura General]: {e}")
+
 def buscar_por_plataforma(plataforma):
     """[READ] Consulta productos filtrando por su plataforma."""
     try:
@@ -85,12 +107,13 @@ def mostrar_menu():
         print("      SISTEMA DE INVENTARIO GAMEHUB       ")
         print("==========================================")
         print("1. Insertar un Nuevo Videojuego (Por teclado)")
-        print("2. Buscar Videojuegos por Plataforma")
-        print("3. Registrar Venta (Descontar Stock dinámicamente)")
-        print("4. Eliminar un Videojuego por ID")
-        print("5. Salir")
+        print("2. Ver TODOS los Videojuegos Creados")
+        print("3. Buscar Videojuegos por Plataforma")
+        print("4. Registrar Venta (Descontar Stock dinámicamente)")
+        print("5. Eliminar un Videojuego por ID")
+        print("6. Salir")
         
-        opcion = input("\nSeleccione una opción (1-5): ")
+        opcion = input("\nSeleccione una opción (1-6): ")
         
         if opcion == "1":
             print("\n--- INGRESO DE NUEVO VIDEOJUEGO ---")
@@ -118,11 +141,14 @@ def mostrar_menu():
                 print("\n❌ Error de tipeo: El precio debe ser un número decimal y el stock un número entero.")
             
         elif opcion == "2":
+            listar_todos_los_juegos()
+            
+        elif opcion == "3":
             print("\n--- BUSQUEDA POR PLATAFORMA ---")
             plat = input("Ingrese la plataforma que desea consultar: ")
             buscar_por_plataforma(plat)
             
-        elif opcion == "3":
+        elif opcion == "4":
             print("\n--- REGISTRAR VENTA DE PRODUCTO ---")
             id_prod = input("Ingrese el ID (ObjectId) del videojuego vendido: ")
             if len(id_prod) != 24:
@@ -137,7 +163,7 @@ def mostrar_menu():
             except ValueError:
                 print("❌ Ingrese un valor numérico entero para la cantidad.")
                 
-        elif opcion == "4":
+        elif opcion == "5":
             print("\n--- ELIMINAR VIDEOJUEGO ---")
             id_prod = input("Ingrese el ID (ObjectId) del producto a eliminar permanentemente: ")
             if len(id_prod) != 24:
@@ -145,11 +171,11 @@ def mostrar_menu():
                 continue
             eliminar_producto(id_prod)
             
-        elif opcion == "5":
+        elif opcion == "6":
             print("\nCerrando aplicación GameHub. ¡Estructura CRUD finalizada con éxito!")
             break
         else:
-            print("\n⚠️ Opción no válida. Intente nuevamente (1-5).")
+            print("\n⚠️ Opción no válida. Intente nuevamente (1-6).")
 
 if __name__ == "__main__":
     mostrar_menu()
